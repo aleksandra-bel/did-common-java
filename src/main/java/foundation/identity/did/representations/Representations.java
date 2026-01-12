@@ -2,6 +2,7 @@ package foundation.identity.did.representations;
 
 import foundation.identity.did.representations.consumption.RepresentationConsumer;
 import foundation.identity.did.representations.consumption.RepresentationConsumerCBOR;
+import foundation.identity.did.representations.consumption.RepresentationConsumerDID;
 import foundation.identity.did.representations.consumption.RepresentationConsumerJSON;
 import foundation.identity.did.representations.consumption.RepresentationConsumerJSONLD;
 import foundation.identity.did.representations.production.RepresentationProducer;
@@ -19,13 +20,15 @@ public class Representations {
     public static final String MEDIA_TYPE_JSONLD = "application/did+ld+json";
     public static final String MEDIA_TYPE_JSON = "application/did+json";
     public static final String MEDIA_TYPE_CBOR = "application/did+cbor";
+    public static final String MEDIA_TYPE_DID = "application/did";
 
     public static final String DEFAULT_MEDIA_TYPE = MEDIA_TYPE_JSONLD;
 
     public static final List<String> MEDIA_TYPES = Arrays.asList(
             MEDIA_TYPE_JSONLD,
             MEDIA_TYPE_JSON,
-            MEDIA_TYPE_CBOR
+            MEDIA_TYPE_CBOR,
+            MEDIA_TYPE_DID
     );
 
     public static final Map<String, RepresentationProducer> didDocumentProducers = new HashMap<>();
@@ -39,6 +42,7 @@ public class Representations {
         didDocumentConsumers.put(RepresentationConsumerJSONLD.getInstance().getMediaType(), RepresentationConsumerJSONLD.getInstance());
         didDocumentConsumers.put(RepresentationConsumerJSON.getInstance().getMediaType(), RepresentationConsumerJSON.getInstance());
         didDocumentConsumers.put(RepresentationConsumerCBOR.getInstance().getMediaType(), RepresentationConsumerCBOR.getInstance());
+        didDocumentConsumers.put(RepresentationConsumerDID.getInstance().getMediaType(), RepresentationConsumerDID.getInstance());
     }
 
     public static boolean isRepresentationMediaType(String mediaType) {
@@ -49,6 +53,13 @@ public class Representations {
         return didDocumentProducers.get(mediaType);
     }
     public static RepresentationConsumer getConsumer(String mediaType) {
-        return didDocumentConsumers.get(mediaType);
+        if (mediaType == null) return null;
+
+        String normalized = mediaType
+                .split(";")[0]
+                .trim()
+                .toLowerCase();
+
+        return didDocumentConsumers.get(normalized);
     }
 }
